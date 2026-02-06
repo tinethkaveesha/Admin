@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Planner - Admin</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <!-- Chart.js for analytics visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1><i class="fas fa-graduation-cap"></i> Admin Panel</h1>
+                <p class="admin-email" id="adminEmail">Loading...</p>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-link active" data-section="dashboard">
+                    <i class="fas fa-chart-line"></i> Dashboard
+                </a>
+                <a href="users.html" class="nav-link" data-section="users">
+                    <i class="fas fa-users"></i> Users
+                </a>
+                <a href="activities.html" class="nav-link" data-section="activities">
+                    <i class="fas fa-history"></i> Activity Logs
+                </a>
+                <a href="analytics.html" class="nav-link" data-section="analytics">
+                    <i class="fas fa-chart-bar"></i> Analytics
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="logoutBtn" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <h2 id="pageTitle">Dashboard</h2>
+                <div class="header-actions">
+                    <button id="refreshBtn" class="btn-icon" title="Refresh Data">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <span id="lastUpdated" class="last-updated">Last updated: Now</span>
+                </div>
+            </header>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="content-section active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background-color: #3498db;">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-content">
+                            <p class="stat-label">Total Users</p>
+                            <p class="stat-value" id="totalUsersCount">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background-color: #2ecc71;">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <p class="stat-label">Active Users</p>
+                            <p class="stat-value" id="activeUsersCount">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background-color: #e74c3c;">
+                            <i class="fas fa-ban"></i>
+                        </div>
+                        <div class="stat-content">
+                            <p class="stat-label">Disabled Accounts</p>
+                            <p class="stat-value" id="disabledUsersCount">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background-color: #f39c12;">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <div class="stat-content">
+                            <p class="stat-label">Total Study Sessions</p>
+                            <p class="stat-value" id="totalSessionsCount">0</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="charts-container">
+                    <div class="chart-wrapper">
+                        <h3>User Activity Distribution</h3>
+                        <canvas id="userActivityChart"></canvas>
+                    </div>
+                    <div class="chart-wrapper">
+                        <h3>Study Session Trends</h3>
+                        <canvas id="sessionTrendsChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Users Section -->
+            <section id="users" class="content-section">
+                <div class="section-header">
+                    <h3>User Management</h3>
+                    <div class="search-bar">
+                        <input type="text" id="userSearchInput" placeholder="Search users by name, email...">
+                        <button id="searchBtn" class="btn-primary">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="users-table">
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Status</th>
+                                <th>Created At</th>
+                                <th>Last Active</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            <tr>
+                                <td colspan="6" class="no-data">
+                                    <i class="fas fa-spinner fa-spin"></i> Loading users...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination">
+                    <button id="prevPageBtn" class="btn-pagination" disabled>
+                        <i class="fas fa-chevron-left"></i> Previous
+                    </button>
+                    <span id="pageInfo">Page 1</span>
+                    <button id="nextPageBtn" class="btn-pagination" disabled>
+                        Next <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Activities Section -->
+            <section id="activities" class="content-section">
+                <div class="section-header">
+                    <h3>Activity Logs</h3>
+                    <div class="filter-group">
+                        <select id="activityTypeFilter" class="filter-select">
+                            <option value="">All Activities</option>
+                            <option value="study_session">Study Session</option>
+                            <option value="task_created">Task Created</option>
+                            <option value="task_updated">Task Updated</option>
+                            <option value="planner_update">Planner Update</option>
+                            <option value="user_login">User Login</option>
+                        </select>
+                        <input type="date" id="activityDateFilter" class="filter-select">
+                    </div>
+                </div>
+
+                <div class="activities-container" id="activitiesContainer">
+                    <div class="loading-state">
+                        <i class="fas fa-spinner fa-spin"></i> Loading activities...
+                    </div>
+                </div>
+
+                <!-- Activity Pagination -->
+                <div class="pagination">
+                    <button id="prevActivityPageBtn" class="btn-pagination" disabled>
+                        <i class="fas fa-chevron-left"></i> Previous
+                    </button>
+                    <span id="activityPageInfo">Page 1</span>
+                    <button id="nextActivityPageBtn" class="btn-pagination" disabled>
+                        Next <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Analytics Section -->
+            <section id="analytics" class="content-section">
+                <div class="analytics-grid">
+                    <div class="analytics-card">
+                        <h3>Revenue Performance</h3>
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                    <div class="analytics-card">
+                        <h3>User Growth</h3>
+                        <canvas id="userGrowthChart"></canvas>
+                    </div>
+                    <div class="analytics-card">
+                        <h3>Feature Usage</h3>
+                        <canvas id="featureUsageChart"></canvas>
+                    </div>
+                    <div class="analytics-card">
+                        <h3>Marketing Metrics</h3>
+                        <div class="metrics-list">
+                            <div class="metric-item">
+                                <span class="metric-label">Conversion Rate</span>
+                                <span class="metric-value" id="conversionRate">0%</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Monthly Revenue</span>
+                                <span class="metric-value" id="monthlyRevenue">$0</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Avg. Session Duration</span>
+                                <span class="metric-value" id="avgSessionDuration">0 min</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">User Retention</span>
+                                <span class="metric-value" id="userRetention">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- User Edit Modal -->
+    <div id="editUserModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit User</h3>
+                <button class="modal-close" data-modal="editUserModal">&times;</button>
+            </div>
+            <form id="editUserForm">
+                <div class="form-group">
+                    <label for="editUsername">Username:</label>
+                    <input type="text" id="editUsername" required>
+                </div>
+                <div class="form-group">
+                    <label for="editEmail">Email:</label>
+                    <input type="email" id="editEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="editStatus">Account Status:</label>
+                    <select id="editStatus">
+                        <option value="active">Active</option>
+                        <option value="disabled">Disabled</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editRole">Role:</label>
+                    <input type="text" id="editRole" placeholder="user">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Save Changes</button>
+                    <button type="button" class="btn-secondary" data-modal="editUserModal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteConfirmModal" class="modal">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h3>Confirm Delete</h3>
+                <button class="modal-close" data-modal="deleteConfirmModal">&times;</button>
+            </div>
+            <p>Are you sure you want to delete this user? This action cannot be undone.</p>
+            <div class="form-actions">
+                <button id="confirmDeleteBtn" class="btn-danger">Delete</button>
+                <button class="btn-secondary" data-modal="deleteConfirmModal">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reset Data Modal -->
+    <div id="resetDataModal" class="modal">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h3>Reset User Data</h3>
+                <button class="modal-close" data-modal="resetDataModal">&times;</button>
+            </div>
+            <p>Reset all study sessions and planner data for this user?</p>
+            <div class="form-actions">
+                <button id="confirmResetBtn" class="btn-warning">Reset Data</button>
+                <button class="btn-secondary" data-modal="resetDataModal">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success/Error Toast Notifications -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebaseapp/10.7.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebaseapp/10.7.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebaseapp/10.7.1/firebase-firestore.js"></script>
+
+    <!-- Application Scripts -->
+    <script src="js/firebase-config.js"></script>
+    <script src="js/firestore-crud.js"></script>
+    <script src="js/chart-utils.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Planner - Dashboard</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1><i class="fas fa-graduation-cap"></i> Admin Panel</h1>
+                <p class="admin-email" id="adminEmail">Loading...</p>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-link active">
+                    <i class="fas fa-chart-line"></i> Dashboard
+                </a>
+                <a href="users.html" class="nav-link">
+                    <i class="fas fa-users"></i> Users
+                </a>
+                <a href="activities.html" class="nav-link">
+                    <i class="fas fa-history"></i> Activity Logs
+                </a>
+                <a href="analytics.html" class="nav-link">
+                    <i class="fas fa-chart-bar"></i> Analytics
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="logoutBtn" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <h2>Dashboard</h2>
+                <div class="header-actions">
+                    <button id="refreshBtn" class="btn-icon" title="Refresh Data">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <span id="lastUpdated" class="last-updated">Last updated: Now</span>
+                </div>
+            </header>
+
+            <!-- Dashboard Content -->
+            <section class="content-section active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background-color: #3498db;">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-content">
+                            <p class="stat-label">Total Users</p>
+                            <p class="stat-value" id="totalUsersCount">24</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background-color: #2ecc71;">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <p class="stat-label">Active Users</p>
+                            <p class="stat-value" id="activeUsersCount">6</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background-color: #e74c3c;">
+                            <i class="fas fa-ban"></i>
+                        </div>
+                        <div class="stat-content">
+                            <p class="stat-label">Disabled Accounts</p>
+                            <p class="stat-value" id="disabledUsersCount">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background-color: #f39c12;">
+                            <i class="fas fa-book"></i>
+                        </div>
+                        <div class="stat-content">
+                            <p class="stat-label">Total Study Sessions</p>
+                            <p class="stat-value" id="totalSessionsCount">100</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="charts-container">
+                    <div class="chart-wrapper">
+                        <h3>User Activity Distribution</h3>
+                        <canvas id="userActivityChart"></canvas>
+                    </div>
+                    <div class="chart-wrapper">
+                        <h3>Study Session Trends</h3>
+                        <canvas id="sessionTrendsChart"></canvas>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebaseapp/10.7.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebaseapp/10.7.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebaseapp/10.7.1/firebase-firestore.js"></script>
+
+    <!-- Chart.js for visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Firebase Configuration -->
+    <script src="js/firebase-config.js"></script>
+    <!-- Common Utilities -->
+    <script src="js/common.js"></script>
+    <!-- Firestore CRUD -->
+    <script src="js/firestore-crud.js"></script>
+    <!-- Dashboard Page Script -->
+    <script src="js/pages/dashboard.js"></script>
+</body>
+</html>

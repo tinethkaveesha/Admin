@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Planner - Analytics</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1><i class="fas fa-graduation-cap"></i> Admin Panel</h1>
+                <p class="admin-email" id="adminEmail">Loading...</p>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-link">
+                    <i class="fas fa-chart-line"></i> Dashboard
+                </a>
+                <a href="users.html" class="nav-link">
+                    <i class="fas fa-users"></i> Users
+                </a>
+                <a href="activities.html" class="nav-link">
+                    <i class="fas fa-history"></i> Activity Logs
+                </a>
+                <a href="analytics.html" class="nav-link active">
+                    <i class="fas fa-chart-bar"></i> Analytics
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="logoutBtn" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <h2>Analytics</h2>
+                <div class="header-actions">
+                    <button id="refreshBtn" class="btn-icon" title="Refresh Data">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <span id="lastUpdated" class="last-updated">Last updated: Now</span>
+                </div>
+            </header>
+
+            <!-- Analytics Content -->
+            <section class="content-section active">
+                <div class="analytics-grid">
+                    <div class="analytics-card">
+                        <h3>Revenue Performance</h3>
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                    <div class="analytics-card">
+                        <h3>User Growth</h3>
+                        <canvas id="userGrowthChart"></canvas>
+                    </div>
+                    <div class="analytics-card">
+                        <h3>Feature Usage</h3>
+                        <canvas id="featureUsageChart"></canvas>
+                    </div>
+                    <div class="analytics-card">
+                        <h3>Key Metrics</h3>
+                        <div class="metrics-list">
+                            <div class="metric-item">
+                                <span class="metric-label">Total Users</span>
+                                <span class="metric-value" id="totalUsersMetric">0</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Active Users</span>
+                                <span class="metric-value" id="activeUsersMetric">0</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Total Sessions</span>
+                                <span class="metric-value" id="totalSessionsMetric">0</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Avg. Session Duration</span>
+                                <span class="metric-value" id="avgSessionDurationMetric">0h</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="analytics-card">
+                        <h3>Performance Metrics</h3>
+                        <div class="metrics-list">
+                            <div class="metric-item">
+                                <span class="metric-label">Total Earned</span>
+                                <span class="metric-value" id="totalEarnedMetric">$0</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Total Tasks</span>
+                                <span class="metric-value" id="totalTasksMetric">0</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Completed Tasks</span>
+                                <span class="metric-value" id="completedTasksMetric">0</span>
+                            </div>
+                            <div class="metric-item">
+                                <span class="metric-label">Task Completion Rate</span>
+                                <span class="metric-value" id="taskCompletionRateMetric">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebaseapp/10.7.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebaseapp/10.7.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebaseapp/10.7.1/firebase-firestore.js"></script>
+
+    <!-- Firebase Configuration -->
+    <script src="js/firebase-config.js"></script>
+    <!-- Common Utilities -->
+    <script src="js/common.js"></script>
+    <!-- Firestore CRUD -->
+    <script src="js/firestore-crud.js"></script>
+    <!-- Chart Utilities -->
+    <script src="js/chart-utils.js"></script>
+    <!-- Analytics Page Script -->
+    <script src="js/pages/analytics.js"></script>
+</body>
+</html>

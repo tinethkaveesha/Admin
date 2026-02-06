@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Planner - User Management</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1><i class="fas fa-graduation-cap"></i> Admin Panel</h1>
+                <p class="admin-email" id="adminEmail">Loading...</p>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-link">
+                    <i class="fas fa-chart-line"></i> Dashboard
+                </a>
+                <a href="users.html" class="nav-link active">
+                    <i class="fas fa-users"></i> Users
+                </a>
+                <a href="activities.html" class="nav-link">
+                    <i class="fas fa-history"></i> Activity Logs
+                </a>
+                <a href="analytics.html" class="nav-link">
+                    <i class="fas fa-chart-bar"></i> Analytics
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="logoutBtn" class="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <h2>User Management</h2>
+                <div class="header-actions">
+                    <button id="refreshBtn" class="btn-icon" title="Refresh Data">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                    <span id="lastUpdated" class="last-updated">Last updated: Now</span>
+                </div>
+            </header>
+
+            <!-- Users Content -->
+            <section class="content-section active">
+                <div class="section-header">
+                    <h3>Manage Users</h3>
+                    <div class="search-bar">
+                        <input type="text" id="userSearchInput" placeholder="Search users by name, email...">
+                        <button id="searchBtn" class="btn-primary">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-wrapper">
+                    <table class="users-table">
+                        <thead>
+                            <tr>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Status</th>
+                                <th>Created At</th>
+                                <th>Last Active</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            <tr>
+                                <td colspan="6" class="no-data">
+                                    <i class="fas fa-spinner fa-spin"></i> Loading users...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination">
+                    <button id="prevPageBtn" class="btn-pagination" disabled>
+                        <i class="fas fa-chevron-left"></i> Previous
+                    </button>
+                    <span id="pageInfo">Page 1</span>
+                    <button id="nextPageBtn" class="btn-pagination" disabled>
+                        Next <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- User Edit Modal -->
+    <div id="editUserModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit User</h3>
+                <button class="modal-close" data-modal="editUserModal">&times;</button>
+            </div>
+            <form id="editUserForm">
+                <div class="form-group">
+                    <label for="editUsername">Username:</label>
+                    <input type="text" id="editUsername" required>
+                </div>
+                <div class="form-group">
+                    <label for="editEmail">Email:</label>
+                    <input type="email" id="editEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="editStatus">Account Status:</label>
+                    <select id="editStatus">
+                        <option value="active">Active</option>
+                        <option value="disabled">Disabled</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="editRole">Role:</label>
+                    <input type="text" id="editRole" placeholder="user">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Save Changes</button>
+                    <button type="button" class="btn-secondary" data-modal="editUserModal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div id="deleteConfirmModal" class="modal">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h3>Confirm Delete</h3>
+                <button class="modal-close" data-modal="deleteConfirmModal">&times;</button>
+            </div>
+            <p>Are you sure you want to delete this user? This action cannot be undone.</p>
+            <div class="form-actions">
+                <button id="confirmDeleteBtn" class="btn-danger">Delete</button>
+                <button class="btn-secondary" data-modal="deleteConfirmModal">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reset Data Modal -->
+    <div id="resetDataModal" class="modal">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h3>Reset User Data</h3>
+                <button class="modal-close" data-modal="resetDataModal">&times;</button>
+            </div>
+            <p>Reset all study sessions and planner data for this user?</p>
+            <div class="form-actions">
+                <button id="confirmResetBtn" class="btn-warning">Reset Data</button>
+                <button class="btn-secondary" data-modal="resetDataModal">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebaseapp/10.7.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebaseapp/10.7.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebaseapp/10.7.1/firebase-firestore.js"></script>
+
+    <!-- Firebase Configuration -->
+    <script src="js/firebase-config.js"></script>
+    <!-- Common Utilities -->
+    <script src="js/common.js"></script>
+    <!-- Firestore CRUD -->
+    <script src="js/firestore-crud.js"></script>
+    <!-- Users Page Script -->
+    <script src="js/pages/users.js"></script>
+</body>
+</html>

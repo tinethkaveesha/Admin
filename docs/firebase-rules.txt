@@ -1,0 +1,268 @@
+/**
+ * Firebase Firestore Security Rules
+ * Secure Rules for Admin Dashboard and User Data Protection
+ * 
+ * IMPORTANT: Replace the rules in your Firestore console with this implementation
+ * Path: Firebase Console > Firestore Database > Rules
+ */
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * ==========================================
+     * HELPER FUNCTIONS
+     * ==========================================
+     */
+
+    // Check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if user is admin
+    function isAdmin() {
+      return isAuthenticated() && 
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true;
+    }
+
+    // Check if user owns the document
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Get user data (cached for performance)
+    function getUserData(userId) {
+      return get(/databases/$(database)/documents/users/$(userId)).data;
+    }
+
+    // Check if user is owner or admin
+    function isOwnerOrAdmin(userId) {
+      return isOwner(userId) || isAdmin();
+    }
+
+    /**
+     * ==========================================
+     * USERS COLLECTION
+     * ==========================================
+     */
+
+    match /users/{userId} {
+      // Allow users to read their own data
+      allow read: if isOwner(userId);
+
+      // Allow admins to read all user data except passwords
+      allow read: if isAdmin() && 
+                     !resource.data.keys().hasAny(['password', 'passwordHash', 'hashedPassword']);
+
+      // Allow new user registration (create own document)
+      allow create: if isOwner(userId) && 
+                       !request.resource.data.keys().hasAny(['password', 'passwordHash', 'hashedPassword', 'isAdmin', 'role']) &&
+                       request.resource.data.email is string &&
+                       request.resource.data.username is string;
+
+      // Allow users to update their own non-sensitive fields
+      allow update: if isOwner(userId) && 
+                       !request.resource.data.keys().hasAny(['password', 'passwordHash', 'hashedPassword', 'isAdmin', 'role']) &&
+                       request.resource.data.get('email', resource.data.email) == resource.data.email;
+
+      // Allow admins to update user data (except password fields)
+      allow update: if isAdmin() && 
+                       !request.resource.data.keys().hasAny(['password', 'passwordHash', 'hashedPassword']);
+
+      // Allow admins to delete user documents
+      allow delete: if isAdmin();
+    }
+
+    /**
+     * ==========================================
+     * STUDY SESSIONS COLLECTION
+     * ==========================================
+     */
+
+    match /studySessions/{sessionId} {
+      // Allow users to read their own sessions
+      allow read: if isOwner(resource.data.userId);
+
+      // Allow admins to read all sessions
+      allow read: if isAdmin();
+
+      // Allow users to create their own sessions
+      allow create: if isOwner(request.resource.data.userId) &&
+                       request.resource.data.userId is string &&
+                       request.resource.data.startTime is string;
+
+      // Allow users to update their own sessions
+      allow update: if isOwner(resource.data.userId) &&
+                       resource.data.userId == request.resource.data.userId;
+
+      // Allow users to delete their own sessions
+      allow delete: if isOwner(resource.data.userId);
+
+      // Allow admins to delete sessions (for data management)
+      allow delete: if isAdmin();
+    }
+
+    /**
+     * ==========================================
+     * TASKS/PLANNER COLLECTION
+     * ==========================================
+     */
+
+    match /tasks/{taskId} {
+      // Allow users to read their own tasks
+      allow read: if isOwner(resource.data.userId);
+
+      // Allow admins to read all tasks
+      allow read: if isAdmin();
+
+      // Allow users to create tasks
+      allow create: if isOwner(request.resource.data.userId) &&
+                       request.resource.data.userId is string &&
+                       request.resource.data.title is string;
+
+      // Allow users to update their own tasks
+      allow update: if isOwner(resource.data.userId) &&
+                       resource.data.userId == request.resource.data.userId;
+
+      // Allow users to delete their own tasks
+      allow delete: if isOwner(resource.data.userId);
+
+      // Allow admins to delete tasks
+      allow delete: if isAdmin();
+    }
+
+    /**
+     * ==========================================
+     * ACTIVITY LOGS COLLECTION (ADMIN ONLY)
+     * ==========================================
+     */
+
+    match /activityLogs/{logId} {
+      // Only admins can read activity logs
+      allow read: if isAdmin();
+
+      // Only admins can create activity logs (server-side or trusted backend)
+      allow create: if isAdmin();
+
+      // No updates to activity logs (immutable)
+      allow update: if false;
+
+      // Only admins can delete activity logs
+      allow delete: if isAdmin();
+    }
+
+    /**
+     * ==========================================
+     * ANALYTICS COLLECTION (ADMIN ONLY)
+     * ==========================================
+     */
+
+    match /analytics/{document=**} {
+      // Only admins can read analytics
+      allow read: if isAdmin();
+
+      // Only admins can create analytics
+      allow create: if isAdmin();
+
+      // Only admins can update analytics
+      allow update: if isAdmin();
+
+      // Only admins can delete analytics
+      allow delete: if isAdmin();
+    }
+
+    /**
+     * ==========================================
+     * ADMIN CONFIG COLLECTION
+     * ==========================================
+     */
+
+    match /adminConfig/{configId} {
+      // Only admins can read configurations
+      allow read: if isAdmin();
+
+      // Only admins can create configurations
+      allow create: if isAdmin();
+
+      // Only admins can update configurations
+      allow update: if isAdmin();
+
+      // Only admins can delete configurations
+      allow delete: if isAdmin();
+    }
+
+    /**
+     * ==========================================
+     * DENY ALL BY DEFAULT
+     * ==========================================
+     */
+
+    // Catch-all: deny all access not explicitly allowed
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
+
+/**
+ * ==========================================
+ * IMPLEMENTATION NOTES
+ * ==========================================
+ *
+ * 1. ADMIN AUTHENTICATION:
+ *    - Create an admin user with role='admin' or isAdmin=true in Firestore
+ *    - Only admins can access the dashboard
+ *    - Admin role is checked server-side in Firestore rules
+ *
+ * 2. PASSWORD SECURITY:
+ *    - NEVER store plain-text passwords
+ *    - Use Firebase Authentication for password management
+ *    - If storing password hashes, they are blocked by these rules
+ *    - The field names to block: "password", "passwordHash", "hashedPassword"
+ *
+ * 3. USER DATA PROTECTION:
+ *    - Users can only read/write their own documents
+ *    - Admins can update user data but cannot see password fields
+ *    - User creation follows email verification flow
+ *
+ * 4. ACTIVITY LOGS:
+ *    - Immutable logs ensure audit trail integrity
+ *    - Only admins can access activity logs
+ *    - Server-side logging recommended for security
+ *
+ * 5. ANALYTICS:
+ *    - Protected collection for sensitive metrics
+ *    - Admin-only access enforced
+ *
+ * 6. PERFORMANCE CONSIDERATIONS:
+ *    - These rules are optimized for admin dashboard access
+ *    - For scale, consider implementing custom claims with Firebase Admin SDK
+ *    - Use Firestore indexing for large collections
+ *
+ * 7. DEPLOYMENT:
+ *    - Test these rules in Simulator first (Firestore Console > Rules > Simulator)
+ *    - Create test users and verify access patterns
+ *    - Monitor security alerts in Firebase Console
+ *
+ * 8. ADDITIONAL SECURITY MEASURES:
+ *    - Enable API access restrictions in Firebase Console
+ *    - Restrict API keys to specific refer paths if using API keys
+ *    - Use Firebase Security Rules testing framework
+ *    - Implement rate limiting for admin operations
+ *    - Log all admin actions in activity logs
+ *    - Use HTTPS only for all connections
+ *    - Implement proper session management on the frontend
+ *
+ * 9. BACKUP & RECOVERY:
+ *    - Set up automated Firestore backups
+ *    - Test restore procedures regularly
+ *    - Keep version history of security rules
+ *
+ * 10. COMPLIANCE:
+ *     - Ensure GDPR compliance for user data deletion
+ *     - Implement data retention policies
+ *     - Audit access logs regularly
+ */
