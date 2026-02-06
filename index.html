@@ -3,306 +3,380 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Study Planner - Admin</title>
+    <title>Study Planner - Admin Login</title>
     <link rel="stylesheet" href="css/styles.css">
-    <!-- Chart.js for analytics visualization -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <!-- FontAwesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .login-page {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+            padding: 20px;
+        }
+
+        .login-box {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .login-header i {
+            font-size: 48px;
+            margin-bottom: 10px;
+            display: block;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .login-header h1 {
+            margin: 10px 0 5px;
+            font-size: 28px;
+        }
+
+        .login-header p {
+            margin: 0;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .login-form {
+            padding: 30px 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-group label i {
+            margin-right: 6px;
+            color: #667eea;
+        }
+
+        .form-group input[type="email"],
+        .form-group input[type="password"],
+        .form-group input[type="text"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .form-group input[type="email"]:focus,
+        .form-group input[type="password"]:focus,
+        .form-group input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .form-group input[type="email"]:valid {
+            border-color: #2ecc71;
+        }
+
+        .form-group input[type="email"]:invalid:not(:placeholder-shown) {
+            border-color: #e74c3c;
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #667eea;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            padding: 5px;
+        }
+
+        .password-toggle:hover {
+            color: #764ba2;
+            transform: scale(1.2);
+        }
+
+        .form-group input[type="checkbox"] {
+            margin-right: 8px;
+            cursor: pointer;
+            width: 16px;
+            height: 16px;
+            accent-color: #667eea;
+        }
+
+        .form-group label:has(input[type="checkbox"]) {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            font-weight: 400;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn-login:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-login:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-login:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .login-footer {
+            padding: 15px 25px;
+            background: #f8f9fa;
+            text-align: center;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .login-footer p {
+            margin: 0;
+        }
+
+        .error-message {
+            display: none;
+            padding: 12px 15px;
+            background: #ffe0e0;
+            color: #c0392b;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #e74c3c;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .success-message {
+            display: none;
+            padding: 12px 15px;
+            background: #e0ffe0;
+            color: #27ae60;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #2ecc71;
+            animation: slideIn 0.5s ease;
+        }
+
+        .toast {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 1000;
+            animation: slideInUp 0.3s ease;
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .toast.active {
+            display: block;
+        }
+
+        .toast.success {
+            background: #2ecc71;
+        }
+
+        .toast.error {
+            background: #e74c3c;
+        }
+
+        .toast.info {
+            background: #3498db;
+        }
+
+        .input-hint {
+            font-size: 12px;
+            color: #999;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .form-group input:focus ~ .input-hint {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @media (max-width: 480px) {
+            .login-box {
+                border-radius: 8px;
+            }
+
+            .login-form {
+                padding: 20px 15px;
+            }
+
+            .login-header {
+                padding: 20px 15px;
+            }
+
+            .login-header h1 {
+                font-size: 24px;
+            }
+
+            .login-header i {
+                font-size: 40px;
+            }
+        }
+    </style>
 </head>
-<body>
-    <div class="container">
-        <!-- Sidebar Navigation -->
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <h1><i class="fas fa-graduation-cap"></i> Admin Panel</h1>
-                <p class="admin-email" id="adminEmail">Loading...</p>
+<body class="login-page">
+    <div class="login-container">
+        <div class="login-box">
+            <div class="login-header">
+                <i class="fas fa-graduation-cap"></i>
+                <h1>Study Planner</h1>
+                <p>Admin Dashboard</p>
             </div>
-            <nav class="sidebar-nav">
-                <a href="#" class="nav-link active" data-section="dashboard">
-                    <i class="fas fa-chart-line"></i> Dashboard
-                </a>
-                <a href="users.html" class="nav-link" data-section="users">
-                    <i class="fas fa-users"></i> Users
-                </a>
-                <a href="activities.html" class="nav-link" data-section="activities">
-                    <i class="fas fa-history"></i> Activity Logs
-                </a>
-                <a href="analytics.html" class="nav-link" data-section="analytics">
-                    <i class="fas fa-chart-bar"></i> Analytics
-                </a>
-            </nav>
-            <div class="sidebar-footer">
-                <button id="logoutBtn" class="logout-btn">
-                    <i class="fas fa-sign-out-alt"></i> Logout
-                </button>
-            </div>
-        </aside>
 
-        <!-- Main Content Area -->
-        <main class="main-content">
-            <!-- Top Header -->
-            <header class="top-header">
-                <h2 id="pageTitle">Dashboard</h2>
-                <div class="header-actions">
-                    <button id="refreshBtn" class="btn-icon" title="Refresh Data">
-                        <i class="fas fa-sync-alt"></i>
-                    </button>
-                    <span id="lastUpdated" class="last-updated">Last updated: Now</span>
+            <form id="loginForm" class="login-form">
+                <div id="successMessage" class="success-message">
+                    <i class="fas fa-check-circle"></i> Login successful! Redirecting...
                 </div>
-            </header>
 
-            <!-- Dashboard Section -->
-            <section id="dashboard" class="content-section active">
-                <div class="stats-grid">
-                    <div class="stat-card">
-                        <div class="stat-icon" style="background-color: #3498db;">
-                            <i class="fas fa-users"></i>
-                        </div>
-                        <div class="stat-content">
-                            <p class="stat-label">Total Users</p>
-                            <p class="stat-value" id="totalUsersCount">0</p>
-                        </div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-icon" style="background-color: #2ecc71;">
-                            <i class="fas fa-check-circle"></i>
-                        </div>
-                        <div class="stat-content">
-                            <p class="stat-label">Active Users</p>
-                            <p class="stat-value" id="activeUsersCount">0</p>
-                        </div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-icon" style="background-color: #e74c3c;">
-                            <i class="fas fa-ban"></i>
-                        </div>
-                        <div class="stat-content">
-                            <p class="stat-label">Disabled Accounts</p>
-                            <p class="stat-value" id="disabledUsersCount">0</p>
-                        </div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-icon" style="background-color: #f39c12;">
-                            <i class="fas fa-book"></i>
-                        </div>
-                        <div class="stat-content">
-                            <p class="stat-label">Total Study Sessions</p>
-                            <p class="stat-value" id="totalSessionsCount">0</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="charts-container">
-                    <div class="chart-wrapper">
-                        <h3>User Activity Distribution</h3>
-                        <canvas id="userActivityChart"></canvas>
-                    </div>
-                    <div class="chart-wrapper">
-                        <h3>Study Session Trends</h3>
-                        <canvas id="sessionTrendsChart"></canvas>
-                    </div>
-                </div>
-            </section>
+                <div id="errorMessage" class="error-message"></div>
 
-            <!-- Users Section -->
-            <section id="users" class="content-section">
-                <div class="section-header">
-                    <h3>User Management</h3>
-                    <div class="search-bar">
-                        <input type="text" id="userSearchInput" placeholder="Search users by name, email...">
-                        <button id="searchBtn" class="btn-primary">
-                            <i class="fas fa-search"></i> Search
+                <div class="form-group">
+                    <label for="email">
+                        <i class="fas fa-envelope"></i> Email
+                    </label>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        placeholder="admin****@gmail.com" 
+                        required
+                        autocomplete="email">
+                    <div class="input-hint">Enter your admin email address</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">
+                        <i class="fas fa-lock"></i> Password
+                    </label>
+                    <div class="password-wrapper">
+                        <input 
+                            type="password" 
+                            id="password" 
+                            placeholder="Enter password" 
+                            required
+                            autocomplete="current-password"
+                            style="padding-right: 45px;">
+                        <button type="button" class="password-toggle" id="passwordToggle" title="Toggle password visibility">
+                            <i class="fas fa-eye"></i>
                         </button>
                     </div>
+                    <div class="input-hint">Enter your admin password</div>
                 </div>
 
-                <div class="table-wrapper">
-                    <table class="users-table">
-                        <thead>
-                            <tr>
-                                <th>Username</th>
-                                <th>Email</th>
-                                <th>Status</th>
-                                <th>Created At</th>
-                                <th>Last Active</th>
-                                <th>Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="usersTableBody">
-                            <tr>
-                                <td colspan="6" class="no-data">
-                                    <i class="fas fa-spinner fa-spin"></i> Loading users...
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <!-- Pagination -->
-                <div class="pagination">
-                    <button id="prevPageBtn" class="btn-pagination" disabled>
-                        <i class="fas fa-chevron-left"></i> Previous
-                    </button>
-                    <span id="pageInfo">Page 1</span>
-                    <button id="nextPageBtn" class="btn-pagination" disabled>
-                        Next <i class="fas fa-chevron-right"></i>
-                    </button>
-                </div>
-            </section>
-
-            <!-- Activities Section -->
-            <section id="activities" class="content-section">
-                <div class="section-header">
-                    <h3>Activity Logs</h3>
-                    <div class="filter-group">
-                        <select id="activityTypeFilter" class="filter-select">
-                            <option value="">All Activities</option>
-                            <option value="study_session">Study Session</option>
-                            <option value="task_created">Task Created</option>
-                            <option value="task_updated">Task Updated</option>
-                            <option value="planner_update">Planner Update</option>
-                            <option value="user_login">User Login</option>
-                        </select>
-                        <input type="date" id="activityDateFilter" class="filter-select">
-                    </div>
-                </div>
-
-                <div class="activities-container" id="activitiesContainer">
-                    <div class="loading-state">
-                        <i class="fas fa-spinner fa-spin"></i> Loading activities...
-                    </div>
-                </div>
-
-                <!-- Activity Pagination -->
-                <div class="pagination">
-                    <button id="prevActivityPageBtn" class="btn-pagination" disabled>
-                        <i class="fas fa-chevron-left"></i> Previous
-                    </button>
-                    <span id="activityPageInfo">Page 1</span>
-                    <button id="nextActivityPageBtn" class="btn-pagination" disabled>
-                        Next <i class="fas fa-chevron-right"></i>
-                    </button>
-                </div>
-            </section>
-
-            <!-- Analytics Section -->
-            <section id="analytics" class="content-section">
-                <div class="analytics-grid">
-                    <div class="analytics-card">
-                        <h3>Revenue Performance</h3>
-                        <canvas id="revenueChart"></canvas>
-                    </div>
-                    <div class="analytics-card">
-                        <h3>User Growth</h3>
-                        <canvas id="userGrowthChart"></canvas>
-                    </div>
-                    <div class="analytics-card">
-                        <h3>Feature Usage</h3>
-                        <canvas id="featureUsageChart"></canvas>
-                    </div>
-                    <div class="analytics-card">
-                        <h3>Marketing Metrics</h3>
-                        <div class="metrics-list">
-                            <div class="metric-item">
-                                <span class="metric-label">Conversion Rate</span>
-                                <span class="metric-value" id="conversionRate">0%</span>
-                            </div>
-                            <div class="metric-item">
-                                <span class="metric-label">Monthly Revenue</span>
-                                <span class="metric-value" id="monthlyRevenue">$0</span>
-                            </div>
-                            <div class="metric-item">
-                                <span class="metric-label">Avg. Session Duration</span>
-                                <span class="metric-value" id="avgSessionDuration">0 min</span>
-                            </div>
-                            <div class="metric-item">
-                                <span class="metric-label">User Retention</span>
-                                <span class="metric-value" id="userRetention">0%</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-        </main>
-    </div>
-
-    <!-- User Edit Modal -->
-    <div id="editUserModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>Edit User</h3>
-                <button class="modal-close" data-modal="editUserModal">&times;</button>
-            </div>
-            <form id="editUserForm">
                 <div class="form-group">
-                    <label for="editUsername">Username:</label>
-                    <input type="text" id="editUsername" required>
+                    <label>
+                        <input type="checkbox" id="rememberMe">
+                        Remember me on this device
+                    </label>
                 </div>
-                <div class="form-group">
-                    <label for="editEmail">Email:</label>
-                    <input type="email" id="editEmail" required>
-                </div>
-                <div class="form-group">
-                    <label for="editStatus">Account Status:</label>
-                    <select id="editStatus">
-                        <option value="active">Active</option>
-                        <option value="disabled">Disabled</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="editRole">Role:</label>
-                    <input type="text" id="editRole" placeholder="user">
-                </div>
-                <div class="form-actions">
-                    <button type="submit" class="btn-primary">Save Changes</button>
-                    <button type="button" class="btn-secondary" data-modal="editUserModal">Cancel</button>
-                </div>
+
+                <button type="submit" class="btn-login" id="loginBtn">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
             </form>
-        </div>
-    </div>
 
-    <!-- Delete Confirmation Modal -->
-    <div id="deleteConfirmModal" class="modal">
-        <div class="modal-content modal-small">
-            <div class="modal-header">
-                <h3>Confirm Delete</h3>
-                <button class="modal-close" data-modal="deleteConfirmModal">&times;</button>
-            </div>
-            <p>Are you sure you want to delete this user? This action cannot be undone.</p>
-            <div class="form-actions">
-                <button id="confirmDeleteBtn" class="btn-danger">Delete</button>
-                <button class="btn-secondary" data-modal="deleteConfirmModal">Cancel</button>
+            <div class="login-footer">
+                <p>✓ Admin credentials required to access dashboard</p>
             </div>
         </div>
     </div>
 
-    <!-- Reset Data Modal -->
-    <div id="resetDataModal" class="modal">
-        <div class="modal-content modal-small">
-            <div class="modal-header">
-                <h3>Reset User Data</h3>
-                <button class="modal-close" data-modal="resetDataModal">&times;</button>
-            </div>
-            <p>Reset all study sessions and planner data for this user?</p>
-            <div class="form-actions">
-                <button id="confirmResetBtn" class="btn-warning">Reset Data</button>
-                <button class="btn-secondary" data-modal="resetDataModal">Cancel</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Success/Error Toast Notifications -->
     <div id="toast" class="toast"></div>
 
-    <!-- Firebase SDK -->
-    <script src="https://www.gstatic.com/firebaseapp/10.7.1/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebaseapp/10.7.1/firebase-auth.js"></script>
-    <script src="https://www.gstatic.com/firebaseapp/10.7.1/firebase-firestore.js"></script>
-
-    <!-- Application Scripts -->
-    <script src="js/firebase-config.js"></script>
-    <script src="js/firestore-crud.js"></script>
-    <script src="js/chart-utils.js"></script>
-    <script src="js/app.js"></script>
+    <!-- Login Script -->
+    <script src="js/login.js"></script>
 </body>
 </html>

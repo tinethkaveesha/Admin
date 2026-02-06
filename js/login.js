@@ -2,7 +2,7 @@
  * Login Page Script - Interactive Authentication
  */
 
-const ADMIN_EMAIL = 'pekka@admin.com';
+const ADMIN_EMAIL = 'admin2010@gmail.com';
 const ADMIN_PASSWORD = 'Admin@Study-Planner';
 
 let loginAttempts = 0;
