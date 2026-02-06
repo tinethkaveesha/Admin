@@ -26,7 +26,7 @@ async function initializeDashboard() {
         if (!accessResult.granted) {
             showToast('Access Denied. Only admins can access this dashboard.', 'error');
             setTimeout(() => {
-                window.location.href = '/login';
+                window.location.href = '/indedx';
             }, 2000);
             return;
         }
@@ -643,7 +643,7 @@ async function handleLogout() {
         if (success) {
             showToast('Logged out successfully', 'success');
             setTimeout(() => {
-                window.location.href = '/login';
+                window.location.href = '/index';
             }, 1000);
         } else {
             showToast('Logout failed', 'error');

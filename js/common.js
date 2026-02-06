@@ -15,7 +15,7 @@ function checkAuthorization() {
         if (localStorage.getItem('adminLoggedIn') !== 'true') {
             showToast('Access Denied. Please log in first.', 'error');
             setTimeout(() => {
-                window.location.href = 'login.html';
+                window.location.href = 'index.html';
             }, 2000);
             return false;
         }
@@ -29,7 +29,7 @@ function checkAuthorization() {
         console.error('Authorization check error:', error);
         showToast('Authorization error', 'error');
         setTimeout(() => {
-            window.location.href = 'login.html';
+            window.location.href = 'index.html';
         }, 2000);
         return false;
     }
@@ -110,7 +110,7 @@ function handleLogout() {
         
         showToast('Logged out successfully', 'success');
         setTimeout(() => {
-            window.location.href = 'login.html';
+            window.location.href = 'index.html';
         }, 1000);
     } catch (error) {
         console.error('Logout error:', error);
